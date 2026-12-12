@@ -1,0 +1,168 @@
+<title>Ugeth Crypto Lounge</title>
+<meta name="claude:search" content="Hub di pulsanti per la community Ugeth Crypto Lounge su Telegram: accesso rapido al lounge, al bot, agli annunci e a strumenti crypto come CoinGecko, DEXScreener ed Etherscan. Pagina in stile launchpad con tessere da toccare, adatta al telefono. Simile a una pagina di link tipo Linktree.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: intestazione compatta, poi griglia di tessere "pad" in stile launchpad; i pad collegati si accendono, quelli vuoti restano spenti */
+:root {
+  --bg: #eef1f2;
+  --panel: #ffffff;
+  --panel-2: #e4e9eb;
+  --line: #cdd6d9;
+  --fg: #12191c;
+  --muted: #566267;
+  --accent: #a85f00;
+  --accent-ink: #ffffff;
+  --glow: rgba(168, 95, 0, 0.16);
+  --ok: #1f7a4d;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1316; --panel: #151c20; --panel-2: #1c252a; --line: #28343a;
+    --fg: #e9e6dd; --muted: #8d9ba1; --accent: #f0a93e; --accent-ink: #1a1203;
+    --glow: rgba(240, 169, 62, 0.18); --ok: #5fc58f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1316; --panel: #151c20; --panel-2: #1c252a; --line: #28343a;
+  --fg: #e9e6dd; --muted: #8d9ba1; --accent: #f0a93e; --accent-ink: #1a1203;
+  --glow: rgba(240, 169, 62, 0.18); --ok: #5fc58f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: 15px; line-height: 1.5;
+  padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.tag { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.led { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 8vw, 44px); line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: -.02em; }
+h1 em { font-style: normal; color: var(--accent); }
+h1.welcome { font-size: clamp(22px, 6vw, 30px); line-height: 1.2; letter-spacing: -.01em; }
+.wip { display: block; margin-top: 10px; font-family: var(--font-mono); font-weight: 500; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+header p { margin: 0; color: var(--muted); max-width: 52ch; }
+h2 { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pad {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  min-height: 118px; padding: 14px; border-radius: 14px; text-decoration: none; color: var(--fg);
+  background: var(--panel); border: 1px solid var(--line); transition: transform .12s, border-color .12s, box-shadow .12s;
+}
+.pad:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pad .name { font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.15; }
+.pad .hint { font-size: 13px; color: var(--muted); }
+.pad .state { position: absolute; top: 12px; right: 12px; width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.pad.on { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: 0 0 0 1px var(--glow), 0 6px 22px -10px var(--glow); }
+.pad.on .state { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.pad.on:hover, .pad.on:active { transform: translateY(-2px); border-color: var(--accent); }
+.pad.off { border-style: dashed; background: transparent; cursor: default; }
+.pad.off .name { color: var(--muted); }
+.pad.main { grid-column: 1 / -1; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); min-height: 104px; }
+.pad.main .hint { color: var(--accent-ink); opacity: .78; }
+.pad.main .state { background: var(--accent-ink); box-shadow: none; }
+.pad.main.off { background: transparent; border-color: var(--line); color: var(--fg); }
+.pad.main.off .hint { color: var(--muted); opacity: 1; }
+.banner {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+  min-height: 190px; padding: 18px; border-radius: 16px; overflow: hidden; text-decoration: none; color: #f4efe3;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(240,169,62,.45), transparent 60%),
+    linear-gradient(160deg, #1b2a30, #0c1215);
+  border: 1px solid var(--line); background-size: cover; background-position: center;
+}
+.banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,12,14,.78), transparent 65%); pointer-events: none; }
+.banner > span { position: relative; z-index: 1; }
+.b-kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; color: #f0a93e; }
+.b-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(24px, 6.5vw, 32px); line-height: 1.1; }
+.b-sub { font-size: 13.5px; opacity: .85; max-width: 40ch; }
+.banner:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bio { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.bio p { margin: 0; max-width: 60ch; }
+.bio-lead { font-family: var(--font-display); font-weight: 700; font-size: 19px; line-height: 1.25; }
+.bio a { color: var(--accent); font-weight: 600; }
+#chi-sono { scroll-margin-top: 16px; }
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tool { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 10px; background: var(--panel-2); color: var(--fg); text-decoration: none; font-weight: 500; font-size: 14px; }
+.tool span { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.tool:hover { outline: 1px solid var(--accent); }
+.tool:focus-visible { outline: 2px solid var(--accent); }
+footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .pad { transition: none; } }
+@media (max-width: 360px) { .grid, .tools { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1 class="welcome">Benvenuti nel launchpad di <em>Ugeth</em>, dove è possibile consultare tutorial su crypto, trade e meme e seguire sul lounge Telegram. <span class="wip">Work in progress, stay tuned!</span></h1>
+  </header>
+
+  <a class="banner" id="banner" href="https://t.me/uggeth" target="_blank" rel="noopener" aria-label="Apri Ugeth Crypto Lounge su Telegram">
+    <span class="b-kicker">t.me/uggeth</span>
+    <span class="b-title">Ugeth Crypto Lounge</span>
+    <span class="b-sub">Il posto dove la community parla di crypto, ogni giorno.</span>
+  </a>
+
+  <section>
+    <h2>Lounge</h2>
+    <div class="grid" id="pads"></div>
+  </section>
+
+  <section id="chi-sono">
+    <h2>Chi sono</h2>
+    <div class="bio">
+      <p class="bio-lead">Sono un appassionato di crypto, attivo da anni nella DeFi.</p>
+      <p>Mi occupo soprattutto di sniping di memecoin: seguo i nuovi lanci, valuto in fretta i token appena nati e provo a muovermi prima della folla. Da questa esperienza è nato il lounge e lo Sniper Bot Ugeth.</p>
+      <p>Per domande, collaborazioni o supporto, scrivimi su Telegram: <a href="https://t.me/ughetto9" target="_blank" rel="noopener">@ughetto9</a>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Strumenti di mercato</h2>
+    <div class="tools">
+      <a class="tool" href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko <span>prezzi</span></a>
+      <a class="tool" href="https://coinmarketcap.com" target="_blank" rel="noopener">CoinMarketCap <span>prezzi</span></a>
+      <a class="tool" href="https://dexscreener.com" target="_blank" rel="noopener">DEXScreener <span>DEX</span></a>
+      <a class="tool" href="https://etherscan.io" target="_blank" rel="noopener">Etherscan <span>ETH</span></a>
+      <a class="tool" href="https://defillama.com" target="_blank" rel="noopener">DefiLlama <span>TVL</span></a>
+      <a class="tool" href="https://www.tradingview.com" target="_blank" rel="noopener">TradingView <span>grafici</span></a>
+    </div>
+  </section>
+
+  <footer>Contenuti a scopo informativo, non consulenza finanziaria. Le memecoin sono molto rischiose e puoi perdere tutto il capitale investito. Verifica sempre i link prima di collegare un wallet o firmare una transazione.</footer>
+</div>
+
+<script>
+/* Incolla qui i tuoi link Telegram (es. "https://t.me/nomebot"). Con un link vuoto il pad resta spento. */
+var PADS = [
+  { id: "lounge",  name: "Entra nel lounge", hint: "Chat della community",        url: "https://t.me/uggeth", main: true },
+  { id: "bot",     name: "Apri il bot",      hint: "Comandi e strumenti",         url: "https://t.me/ugethbot" },
+  { id: "chisono",  name: "Chi sono",         hint: "La mia storia",               url: "#chi-sono" },
+  { id: "guide",   name: "Guide base",       hint: "Per chi inizia, nel bot",     url: "https://t.me/ugethbot" },
+  { id: "sniper",  name: "Sniper Bot Ugeth", hint: "Sniper di memecoin, nel bot", url: "https://t.me/ugethbot" },
+  { id: "support", name: "Supporto",         hint: "Scrivi a @ughetto9",          url: "https://t.me/ughetto9" }
+];
+/* Banner del lounge: metti qui l'immagine (data: URI o file pubblicato accanto alla pagina). Vuoto = banner disegnato. */
+var BANNER_IMAGE = "";
+if (BANNER_IMAGE) { document.getElementById("banner").style.backgroundImage = "url('" + BANNER_IMAGE + "')"; }
+var root = document.getElementById("pads");
+PADS.forEach(function (p) {
+  var on = !!p.url;
+  var el = document.createElement(on ? "a" : "div");
+  el.className = "pad " + (on ? "on" : "off") + (p.main ? " main" : "");
+  if (on) {
+    el.href = p.url;
+    if (p.url.charAt(0) !== "#") { el.target = "_blank"; el.rel = "noopener"; }
+  }
+  el.innerHTML = '<span class="state"></span><span class="name"></span><span class="hint"></span>';
+  el.querySelector(".name").textContent = p.name;
+  el.querySelector(".hint").textContent = on ? p.hint : "Link da collegare";
+  root.appendChild(el);
+});
+</script>
