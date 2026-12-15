@@ -1,6 +1,13 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1316">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Ugeth Crypto Lounge</title>
-<meta name="claude:search" content="Hub di pulsanti per la community Ugeth Crypto Lounge su Telegram: accesso rapido al lounge, al bot, agli annunci e a strumenti crypto come CoinGecko, DEXScreener ed Etherscan. Pagina in stile launchpad con tessere da toccare, adatta al telefono. Simile a una pagina di link tipo Linktree.">
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Layout: intestazione compatta, poi griglia di tessere "pad" in stile launchpad; i pad collegati si accendono, quelli vuoti restano spenti */
@@ -96,12 +103,19 @@ h2 { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-sp
 footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .pad { transition: none; } }
 @media (max-width: 360px) { .grid, .tools { grid-template-columns: minmax(0, 1fr); } }
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+#install{display:none;font:inherit;font-weight:500;font-size:14px;color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left}
+#install:focus-visible{outline:2px solid var(--accent)}
 </style>
-
+</head>
+<body>
 <div class="wrap">
   <header>
     <h1 class="welcome">Benvenuti nel launchpad di <em>Ugeth</em>, dove è possibile consultare tutorial su crypto, trade e meme e seguire sul lounge Telegram. <span class="wip">Work in progress, stay tuned!</span></h1>
   </header>
+
+  <button id="install" type="button">📲 Installa l'app sul telefono</button>
 
   <a class="banner" id="banner" href="https://t.me/uggeth" target="_blank" rel="noopener" aria-label="Apri Ugeth Crypto Lounge su Telegram">
     <span class="b-kicker">t.me/uggeth</span>
@@ -149,8 +163,10 @@ var PADS = [
   { id: "support", name: "Supporto",         hint: "Scrivi a @ughetto9",          url: "https://t.me/ughetto9" }
 ];
 /* Banner del lounge: metti qui l'immagine (data: URI o file pubblicato accanto alla pagina). Vuoto = banner disegnato. */
-var BANNER_IMAGE = "";
-if (BANNER_IMAGE) { document.getElementById("banner").style.backgroundImage = "url('" + BANNER_IMAGE + "')"; }
+/* Se accanto alla pagina c'è il file banner.jpg, diventa lo sfondo del banner; altrimenti resta quello disegnato. */
+var bannerImg = new Image();
+bannerImg.onload = function () { document.getElementById("banner").style.backgroundImage = "url('banner.jpg')"; };
+bannerImg.src = "banner.jpg";
 var root = document.getElementById("pads");
 PADS.forEach(function (p) {
   var on = !!p.url;
@@ -165,4 +181,11 @@ PADS.forEach(function (p) {
   el.querySelector(".hint").textContent = on ? p.hint : "Link da collegare";
   root.appendChild(el);
 });
+
+var deferred = null, installBtn = document.getElementById("install");
+window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; installBtn.style.display = "block"; });
+installBtn.addEventListener("click", function () { if (deferred) { deferred.prompt(); deferred = null; installBtn.style.display = "none"; } });
+if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }
 </script>
+</body>
+</html>
